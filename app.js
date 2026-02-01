@@ -38,6 +38,7 @@ let lastD = 0;
 let history = [];
 let activeKey = null;
 let startingAudio = false;
+const pressedKeys = new Set();
 let isPointerDown = false;
 
 let oscIndex = 0;
@@ -448,9 +449,16 @@ window.addEventListener("keydown", (event) => {
     resetTuning();
     return;
   }
+  if (event.repeat) {
+    return;
+  }
   const keyUpper = event.key.toUpperCase();
   const keyNumber = KEY_MAP[keyUpper];
   if (keyNumber !== undefined) {
+    if (pressedKeys.has(keyUpper)) {
+      return;
+    }
+    pressedKeys.add(keyUpper);
     ensureAudioStarted().then(() => onNoteOn(keyNumber));
   }
 });
@@ -459,6 +467,7 @@ window.addEventListener("keyup", (event) => {
   const keyUpper = event.key.toUpperCase();
   const keyNumber = KEY_MAP[keyUpper];
   if (keyNumber !== undefined) {
+    pressedKeys.delete(keyUpper);
     onNoteOff(keyNumber);
   }
 });
