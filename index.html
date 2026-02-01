@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dynamic Intonation Keyboard (Tone.js)</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      body {
+        margin: 0;
+        font-family: "Georgia", serif;
+        background: #f5f4f0;
+        color: #222;
+      }
+      .container {
+        max-width: 900px;
+        margin: 24px auto 40px;
+        padding: 0 16px;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 22px;
+        font-weight: 600;
+      }
+      .sub {
+        margin: 0 0 16px;
+        font-size: 13px;
+        color: #444;
+      }
+      .controls {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: stretch;
+        margin-bottom: 14px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 18px;
+      }
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .main {
+        display: flex;
+        flex-direction: column;
+      }
+      button {
+        font-size: 14px;
+        padding: 6px 12px;
+        cursor: pointer;
+        text-align: left;
+      }
+      .wide-btn {
+        width: 100%;
+      }
+      .control-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .control-title {
+        font-size: 12px;
+        color: #444;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .picklist {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 6px;
+      }
+      .picklist li {
+        border: 1px solid #cfcfcf;
+        border-radius: 6px;
+        padding: 6px 8px;
+        font-size: 13px;
+        cursor: pointer;
+        background: #fff;
+      }
+      .picklist li.active {
+        border-color: #7a4f0a;
+        background: #f7e3bf;
+      }
+      .status-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin: 8px 0 16px;
+      }
+      .status-table td {
+        padding: 4px 6px;
+        border-bottom: 1px solid #e2e2e2;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        max-width: 860px;
+        height: 180px;
+        border-radius: 0;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+        background: #fff;
+      }
+      .hint {
+        margin-top: 12px;
+        font-size: 12px;
+        color: #555;
+      }
+      .history-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 14px;
+        font-size: 13px;
+        table-layout: fixed;
+      }
+      .history-table th:nth-child(1),
+      .history-table td:nth-child(1) {
+        width: 16%;
+      }
+      .history-table th:nth-child(2),
+      .history-table td:nth-child(2) {
+        width: 12%;
+      }
+      .history-table th:nth-child(3),
+      .history-table td:nth-child(3) {
+        width: 36%;
+      }
+      .history-table th:nth-child(4),
+      .history-table td:nth-child(4) {
+        width: 36%;
+      }
+      .history-table th,
+      .history-table td {
+        padding: 4px 6px;
+        border-bottom: 1px solid #e2e2e2;
+      }
+      .history-table th {
+        text-align: left;
+        font-weight: 600;
+        color: #444;
+      }
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-width: 860px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.min.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Dynamic Intonation Keyboard</h1>
+      <p class="sub">Monophonic, ratios are relative to the previous note.</p>
+      <div class="layout">
+        <aside class="sidebar">
+          <div class="controls">
+            <button id="resetBtn" class="wide-btn">Reset to 440Hz</button>
+            <div class="control-group">
+              <div class="control-title">Instrument</div>
+              <ul class="picklist" id="instrumentList"></ul>
+            </div>
+            <div class="control-group">
+              <div class="control-title">Osc</div>
+              <ul class="picklist" id="oscList"></ul>
+            </div>
+            <div class="control-group">
+              <div class="control-title">Synth</div>
+              <ul class="picklist" id="synthList"></ul>
+            </div>
+            <button id="filterBtn" class="wide-btn">Filter: Off</button>
+            <button id="fxBtn" class="wide-btn">FX: Off</button>
+          </div>
+        </aside>
+        <main class="main">
+          <table class="status-table" id="statusTable">
+            <tbody id="statusBody"></tbody>
+          </table>
+          <canvas id="keyboard" width="860" height="180"></canvas>
+          <div class="hint">Click to play, or use QAZWSXEDCRFVTGBYHNUJMIK,O.</div>
+          <table class="history-table" id="historyTable">
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Δ</th>
+                <th>Ratio</th>
+                <th>Hz</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </main>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
